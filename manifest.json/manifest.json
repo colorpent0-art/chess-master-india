@@ -1,0 +1,12 @@
+
+{
+  "name": "Chess Master India",
+  "short_name": "Chess India",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#151b24",
+  "theme_color": "#d9ad55",
+  "description": "Play chess against AI"
+}
