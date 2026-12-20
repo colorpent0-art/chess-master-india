@@ -1,844 +1,211 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="hi">
-<head><link rel="manifest" href="./manifest.json/manifest.json">
-<meta name="theme-color" content="#d9ad55">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>शतरंज</title>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Master India</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <style>
-/* Layout: board column on the left, controls on the right; stacks on phones. */
-:root {
-  --bg: #eef1ef; --panel: #ffffff; --fg: #1a2321; --muted: #5b6965; --line: #d3dbd8;
-  --accent: #d99a12; --accent-ink: #1a1405; --accent-text: #8a5d00;
-  --good: #1f7a4d; --bad: #b3322f;
-  --hl-last: rgba(217, 154, 18, 0.38); --hl-check: rgba(204, 51, 51, 0.62); --hl-hint: rgba(40, 140, 220, 0.5);
-  --piece-w: #fffef8; --piece-w-edge: #1c2523; --piece-b: #1c2523; --piece-b-edge: #e9efec;
-  --font-display: "Yatra One", "Noto Sans Devanagari", serif;
-  --font-body: "Noto Sans Devanagari", "Segoe UI", system-ui, sans-serif;
-  --font-piece: "Noto Sans Symbols 2", "Segoe UI Symbol", "DejaVu Sans", "Apple Symbols", sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #121819; --panel: #1b2325; --fg: #e8eeec; --muted: #9aaaa5; --line: #2c383a;
-    --accent: #e8ae2c; --accent-text: #e8ae2c; --good: #4cc790; --bad: #ff7b78; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #121819; --panel: #1b2325; --fg: #e8eeec; --muted: #9aaaa5; --line: #2c383a;
-  --accent: #e8ae2c; --accent-text: #e8ae2c; --good: #4cc790; --bad: #ff7b78; color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
-  margin: 0; padding-block: 20px 32px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.wrap { max-width: 1040px; margin: 0 auto; }
-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-h1 { font-family: var(--font-display); font-weight: 400; font-size: 2.1rem; margin: 0; text-wrap: balance; }
-.stats { display: flex; gap: 14px; color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
-.stats b { color: var(--fg); }
-.game { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
-@media (max-width: 840px) { .game { grid-template-columns: minmax(0, 1fr); } }
-
-.board-col { min-width: 0; }
-.board-box { width: min(100%, 600px); }
-.player { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; font-weight: 600; }
-.player .l { min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.player .cap { font-family: var(--font-piece); font-size: 1.1rem; font-weight: 400; min-height: 1.4em; }
-.player .adv { font-family: var(--font-body); font-size: .8rem; color: var(--muted); font-weight: 600; margin-left: 4px; }
-.clk { font-variant-numeric: tabular-nums; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.15rem; padding: 3px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
-.clk[hidden] { display: none !important; }
-.clk.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.clk.low { color: var(--bad); }
-.stage { position: relative; margin: 8px 0; }
-
-#board {
-  --sq-light: #d9e2dd; --sq-dark: #5f8579;
-  container-type: inline-size; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
-  aspect-ratio: 1; width: 100%; border: 3px solid var(--fg); border-radius: 4px; overflow: hidden;
-  user-select: none; -webkit-user-select: none; touch-action: manipulation;
-}
-#board.b-wood { --sq-light: #ead6ad; --sq-dark: #a97b50; }
-#board.b-blue { --sq-light: #dfe7ef; --sq-dark: #6b88a8; }
-.sq { position: relative; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; color: inherit; background: var(--sq-light); }
-.sq.dark { background: var(--sq-dark); }
-.sq:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 2; }
-.sq.last::before, .sq.chk::before, .sq.hint::before { content: ""; position: absolute; inset: 0; background: var(--hl-last); }
-.sq.hint::before { background: var(--hl-hint); }
-.sq.chk::before { background: radial-gradient(circle, var(--hl-check) 30%, transparent 78%); }
-.sq.sel { box-shadow: inset 0 0 0 4px var(--accent); }
-.sq .pc { position: relative; font-family: var(--font-piece); font-size: 10.6cqw; line-height: 1; paint-order: stroke fill; z-index: 1; pointer-events: none; }
-.pc.w { color: var(--piece-w); -webkit-text-stroke: 1.6px var(--piece-w-edge); text-shadow: 0 1px 0 rgba(0,0,0,.25); }
-.pc.b { color: var(--piece-b); -webkit-text-stroke: 1px var(--piece-b-edge); }
-.sq .dot { position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(20, 28, 26, 0.34); pointer-events: none; z-index: 1; }
-.sq.cap-t .dot { width: 88%; height: 88%; background: transparent; border: 5px solid rgba(20, 28, 26, 0.34); }
-.sq .co { position: absolute; font-size: 1.9cqw; font-weight: 700; line-height: 1; pointer-events: none; opacity: .75; z-index: 1; }
-.sq .co.f { right: 4%; bottom: 3%; } .sq .co.r { left: 4%; top: 4%; }
-.sq:not(.dark) .co { color: var(--sq-dark); } .sq.dark .co { color: var(--sq-light); }
-
-.overlay { position: absolute; inset: 0; background: rgba(10, 14, 13, .66); z-index: 5; display: flex; align-items: center; justify-content: center; padding: 12px; }
-.overlay[hidden] { display: none !important; }
-.overlay > div { background: var(--panel); border-radius: 8px; padding: 18px; text-align: center; max-width: 100%; }
-.overlay p { margin: 0 0 12px; font-weight: 600; }
-.overlay .big { font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; line-height: 1.3; text-wrap: balance; }
-.overlay .opts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.overlay .pbtn { font-family: var(--font-piece); font-size: 2.3rem; line-height: 1; width: 3.4rem; height: 3.4rem; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
-.overlay .pbtn:hover { border-color: var(--accent); }
-
-.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
-.card h2 { font-size: .8rem; color: var(--muted); font-weight: 600; margin: 0 0 8px; }
-.status { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.35; min-height: 2.7em; display: flex; align-items: center; }
-.status.over { color: var(--accent-text); }
-.think { display: inline-flex; gap: 4px; margin-left: 8px; }
-.think i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: bl 1s infinite ease-in-out; }
-.think i:nth-child(2) { animation-delay: .15s } .think i:nth-child(3) { animation-delay: .3s }
-@keyframes bl { 0%,80%,100% { opacity: .25 } 40% { opacity: 1 } }
-@media (prefers-reduced-motion: reduce) { .think i { animation: none; opacity: .7; } }
-
-.row { display: flex; gap: 8px; flex-wrap: wrap; }
-.row + .row { margin-top: 8px; }
-label.f { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); font-weight: 600; flex: 1 1 130px; min-width: 0; }
-label.chk { display: flex; align-items: center; gap: 8px; font-size: .9rem; flex: 1 1 100%; cursor: pointer; }
-label.chk input { width: 18px; height: 18px; accent-color: var(--accent); }
-select { font: inherit; font-size: .95rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; min-width: 0; width: 100%; }
-button.btn { font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 6px; padding: 8px 12px; flex: 1 1 auto; }
-button.btn:hover:not(:disabled) { border-color: var(--fg); }
-button.btn:disabled { opacity: .45; cursor: default; }
-button.btn:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
-button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-button.danger { color: var(--bad); }
-#moves { display: grid; grid-template-columns: 2.4em 1fr 1fr; gap: 2px 6px; align-content: start; max-height: 200px; overflow-y: auto; font-variant-numeric: tabular-nums; font-size: .92rem; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-#moves .n { color: var(--muted); }
-#moves .m.cur { background: var(--hl-last); border-radius: 3px; }
-#moves .empty { grid-column: 1 / -1; color: var(--muted); font-family: var(--font-body); }
-.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: .9rem; z-index: 20; max-width: 90vw; }
-.toast[hidden] { display: none !important; }
+*{box-sizing:border-box}
+body{margin:0;background:#151b24;color:white;font-family:Arial;text-align:center;padding:15px}
+h1{color:#e9bd61;font-size:26px}
+.sub{color:#aaa;margin-bottom:18px}
+.panel{max-width:480px;margin:auto}
+select,button{padding:12px;border:0;border-radius:9px;font-size:15px}
+select{background:#303b49;color:white;margin:8px}
+button{background:#d9ad55;color:#171717;font-weight:bold;margin:5px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(94vw,440px);margin:18px auto;border:4px solid #d9ad55;border-radius:4px;overflow:hidden}
+.square{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(27px,8vw,48px);cursor:pointer;position:relative}
+.light{background:#f0d9b5;color:#222}
+.dark{background:#a66f48;color:#222}
+.selected{background:#e6cf35!important}
+.target:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:#247a42;opacity:.8}
+#status{background:#273344;padding:14px;border-radius:10px;margin:12px auto;max-width:440px}
+.controls{margin:15px}
+.small{font-size:12px;color:#aaa;margin-top:20px}
 </style>
 </head>
 <body>
+<div class="panel">
+<h1>♟ CHESS MASTER INDIA</h1>
+<div class="sub">Play Chess • Challenge AI</div>
 
-
-<div class="wrap">
-  <header>
-    <h1>शतरंज</h1>
-    <div class="stats" aria-label="आपका रिकॉर्ड">
-      <span>जीत <b id="stW">0</b></span><span>हार <b id="stL">0</b></span><span>बराबर <b id="stD">0</b></span>
-    </div>
-  </header>
-
-  <div class="game">
-    <div class="board-col">
-      <div class="board-box">
-        <div class="player" id="topP"><div class="l"><span id="topName"></span><span class="cap" id="topCap"></span></div><span class="clk" id="topClk" hidden></span></div>
-        <div class="stage">
-          <div id="board" role="grid" aria-label="शतरंज का बोर्ड"></div>
-          <div class="overlay" id="promo" hidden>
-            <div><p>प्यादा किस मोहरे में बदलना है?</p><div class="opts" id="promoOpts"></div></div>
-          </div>
-          <div class="overlay" id="endBox" hidden>
-            <div><p class="big" id="endText"></p><div class="opts"><button class="btn primary" id="endNew" type="button">नया खेल</button><button class="btn" id="endView" type="button">बोर्ड देखें</button></div></div>
-          </div>
-          <div class="overlay" id="resignBox" hidden>
-            <div><p>क्या आप सचमुच हार मानना चाहते हैं?</p><div class="opts"><button class="btn danger" id="resignYes" type="button">हाँ, हार मानता हूँ</button><button class="btn" id="resignNo" type="button">नहीं</button></div></div>
-          </div>
-        </div>
-        <div class="player" id="botP"><div class="l"><span id="botName"></span><span class="cap" id="botCap"></span></div><span class="clk" id="botClk" hidden></span></div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="card"><div class="status" id="status" aria-live="polite"></div></div>
-      <div class="card">
-        <div class="row">
-          <button class="btn" id="hintBtn" type="button">संकेत</button>
-          <button class="btn" id="undoBtn" type="button">चाल वापस लें</button>
-        </div>
-        <div class="row">
-          <button class="btn" id="flipBtn" type="button">बोर्ड पलटें</button>
-          <button class="btn danger" id="resignBtn" type="button">हार मानें</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2>चालें</h2>
-        <div id="moves"></div>
-        <div class="row" style="margin-top:10px"><button class="btn" id="pgnBtn" type="button">चालें कॉपी करें (PGN)</button></div>
-      </div>
-      <div class="card">
-        <h2>नया खेल</h2>
-        <div class="row">
-          <label class="f">किसके साथ
-            <select id="mode"><option value="cpu">कंप्यूटर के साथ</option><option value="two">दो खिलाड़ी (एक ही स्क्रीन)</option></select>
-          </label>
-          <label class="f" id="sideL">आपका रंग
-            <select id="side"><option value="1">सफ़ेद</option><option value="-1">काला</option><option value="0">कोई भी (बेतरतीब)</option></select>
-          </label>
-          <label class="f" id="levelL">कठिनाई
-            <select id="level"><option value="1">आसान</option><option value="2">मध्यम</option><option value="3">कठिन</option></select>
-          </label>
-          <label class="f">समय (हर खिलाड़ी)
-            <select id="time"><option value="0">बिना घड़ी</option><option value="3">3 मिनट</option><option value="5">5 मिनट</option><option value="10">10 मिनट</option><option value="30">30 मिनट</option></select>
-          </label>
-        </div>
-        <div class="row"><button class="btn primary" id="newBtn" type="button">नया खेल शुरू करें</button></div>
-      </div>
-      <div class="card">
-        <h2>दिखावट और आवाज़</h2>
-        <div class="row">
-          <label class="f">बोर्ड का रंग
-            <select id="boardTheme"><option value="green">हरा</option><option value="wood">लकड़ी</option><option value="blue">नीला</option></select>
-          </label>
-        </div>
-        <div class="row">
-          <label class="chk"><input type="checkbox" id="sound"> चाल की आवाज़</label>
-          <label class="chk" id="afL"><input type="checkbox" id="autoflip"> हर चाल के बाद बोर्ड पलटें (दो खिलाड़ी)</label>
-        </div>
-      </div>
-    </div>
-  </div>
+<div>
+<label>AI Level:</label>
+<select id="level">
+<option value="0">Easy</option>
+<option value="1" selected>Medium</option>
+<option value="2">Hard</option>
+</select>
 </div>
-<div class="toast" id="toast" hidden></div>
+
+<div id="status">आप White हैं। आपकी चाल है।</div>
+<div id="board"></div>
+
+<div class="controls">
+<button onclick="undoGame()">↶ Undo</button>
+<button onclick="newGame()">⟳ New Game</button>
+</div>
+<div class="small">आप: White ♔ | Computer: Black ♚</div>
+<div class="small">Chess Master India © 2026</div>
+</div>
 
 <script>
-/*ENGINE*/
-const P = 1, N = 2, BI = 3, R = 4, Q = 5, K = 6;
-const VAL = [0, 100, 320, 330, 500, 900, 0];
-const KN = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-const KG = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
-const DG = [[-1,-1],[-1,1],[1,-1],[1,1]];
-const OR = [[-1,0],[1,0],[0,-1],[0,1]];
-const MATE = 100000;
+if(typeof Chess==="undefined"){
+document.getElementById("status").textContent=
+"इंटरनेट चालू करें ताकि Chess Engine लोड हो सके।";
+}else{
+let game=new Chess();
+let selected=null;
+let targets=[];
 
-function initState() {
-  const b = new Int8Array(64);
-  const back = [R, N, BI, Q, K, BI, N, R];
-  for (let c = 0; c < 8; c++) {
-    b[c] = -back[c]; b[8 + c] = -P; b[48 + c] = P; b[56 + c] = back[c];
-  }
-  return { b, t: 1, c: [1, 1, 1, 1], ep: -1, hm: 0 };
+const symbols={
+w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},
+b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}
+};
+const values={p:100,n:320,b:330,r:500,q:900,k:20000};
+
+function render(){
+const board=document.getElementById("board");
+board.innerHTML="";
+const rows=game.board();
+
+rows.forEach((row,r)=>{
+row.forEach((piece,c)=>{
+const sq="abcdefgh"[c]+(8-r);
+const el=document.createElement("div");
+el.className="square "+((r+c)%2?"dark":"light");
+if(selected===sq)el.classList.add("selected");
+if(targets.includes(sq))el.classList.add("target");
+if(piece)el.textContent=symbols[piece.color][piece.type];
+el.onclick=()=>clickSquare(sq);
+board.appendChild(el);
+});
+});
+updateStatus();
 }
 
-function attacked(b, sq, by) {
-  const r = sq >> 3, c = sq & 7;
-  const pr = r + by;
-  if (pr >= 0 && pr < 8) {
-    if (c > 0 && b[pr * 8 + c - 1] === by * P) return true;
-    if (c < 7 && b[pr * 8 + c + 1] === by * P) return true;
-  }
-  for (const [dr, dc] of KN) {
-    const rr = r + dr, cc = c + dc;
-    if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === by * N) return true;
-  }
-  for (const [dr, dc] of KG) {
-    const rr = r + dr, cc = c + dc;
-    if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && b[rr * 8 + cc] === by * K) return true;
-  }
-  for (const [dr, dc] of DG) {
-    let rr = r + dr, cc = c + dc;
-    while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
-      const p = b[rr * 8 + cc];
-      if (p) { if (p === by * BI || p === by * Q) return true; break; }
-      rr += dr; cc += dc;
-    }
-  }
-  for (const [dr, dc] of OR) {
-    let rr = r + dr, cc = c + dc;
-    while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
-      const p = b[rr * 8 + cc];
-      if (p) { if (p === by * R || p === by * Q) return true; break; }
-      rr += dr; cc += dc;
-    }
-  }
-  return false;
+function updateStatus(){
+const s=document.getElementById("status");
+if(game.in_checkmate()){
+s.textContent=game.turn()==="w"?"Checkmate! Computer जीत गया।":"Checkmate! आप जीत गए!";
+}else if(game.in_draw()){
+s.textContent="गेम Draw हो गया!";
+}else if(game.in_check()){
+s.textContent=(game.turn()==="w"?"आप":"Computer")+" को Check है!";
+}else{
+s.textContent=game.turn()==="w"?"आपकी चाल (White)":"Computer सोच रहा है...";
+}
 }
 
-function kingSq(b, color) {
-  for (let i = 0; i < 64; i++) if (b[i] === color * K) return i;
-  return -1;
-}
-function inCheck(s, color) {
-  const k = kingSq(s.b, color);
-  return k >= 0 && attacked(s.b, k, -color);
-}
+function clickSquare(sq){
+if(game.game_over()||game.turn()!=="w")return;
 
-function pseudo(s) {
-  const { b, t } = s, out = [];
-  const push = (f, to, extra) => out.push(Object.assign({ f, t: to }, extra));
-  for (let i = 0; i < 64; i++) {
-    const p = b[i];
-    if (!p || (p > 0 ? 1 : -1) !== t) continue;
-    const a = Math.abs(p), r = i >> 3, c = i & 7;
-    if (a === P) {
-      const d = -t, startRow = t === 1 ? 6 : 1, promoRow = t === 1 ? 0 : 7, r1 = r + d;
-      if (r1 < 0 || r1 > 7) continue;
-      const add = (to, extra) => {
-        if ((to >> 3) === promoRow) { for (const pr of [Q, R, BI, N]) push(i, to, Object.assign({ pr }, extra)); }
-        else push(i, to, extra);
-      };
-      if (!b[r1 * 8 + c]) {
-        add(r1 * 8 + c);
-        if (r === startRow && !b[(r + 2 * d) * 8 + c]) push(i, (r + 2 * d) * 8 + c, { dp: 1 });
-      }
-      for (const dc of [-1, 1]) {
-        const cc = c + dc;
-        if (cc < 0 || cc > 7) continue;
-        const to = r1 * 8 + cc, tg = b[to];
-        if (tg && (tg > 0 ? 1 : -1) === -t) add(to);
-        else if (to === s.ep) push(i, to, { ep: 1 });
-      }
-    } else if (a === N || a === K) {
-      for (const [dr, dc] of (a === N ? KN : KG)) {
-        const rr = r + dr, cc = c + dc;
-        if (rr < 0 || rr > 7 || cc < 0 || cc > 7) continue;
-        const tg = b[rr * 8 + cc];
-        if (!tg || (tg > 0 ? 1 : -1) === -t) push(i, rr * 8 + cc);
-      }
-      if (a === K) {
-        const base = t === 1 ? 56 : 0, off = t === 1 ? 0 : 2;
-        if (i === base + 4) {
-          if (s.c[off] && b[base + 7] === t * R && !b[base + 5] && !b[base + 6] &&
-              !attacked(b, base + 4, -t) && !attacked(b, base + 5, -t) && !attacked(b, base + 6, -t))
-            push(i, base + 6, { castle: 1 });
-          if (s.c[off + 1] && b[base] === t * R && !b[base + 1] && !b[base + 2] && !b[base + 3] &&
-              !attacked(b, base + 4, -t) && !attacked(b, base + 3, -t) && !attacked(b, base + 2, -t))
-            push(i, base + 2, { castle: 1 });
-        }
-      }
-    } else {
-      const dirs = a === BI ? DG : a === R ? OR : DG.concat(OR);
-      for (const [dr, dc] of dirs) {
-        let rr = r + dr, cc = c + dc;
-        while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
-          const tg = b[rr * 8 + cc];
-          if (!tg) push(i, rr * 8 + cc);
-          else { if ((tg > 0 ? 1 : -1) === -t) push(i, rr * 8 + cc); break; }
-          rr += dr; cc += dc;
-        }
-      }
-    }
-  }
-  return out;
+if(selected){
+let move=game.move({from:selected,to:sq,promotion:"q"});
+if(move){
+selected=null;targets=[];render();
+if(!game.game_over())setTimeout(computerMove,3000);
+return;
+}
 }
 
-function make(s, m) {
-  const b = Int8Array.from(s.b), t = s.t, p = b[m.f], a = Math.abs(p), cap = b[m.t];
-  const c = s.c.slice();
-  let ep = -1;
-  b[m.t] = m.pr ? t * m.pr : p;
-  b[m.f] = 0;
-  if (m.ep) b[m.t + 8 * t] = 0;
-  if (m.castle) {
-    if (m.t > m.f) { b[m.f + 1] = b[m.f + 3]; b[m.f + 3] = 0; }
-    else { b[m.f - 1] = b[m.f - 4]; b[m.f - 4] = 0; }
-  }
-  if (m.dp) ep = (m.f + m.t) >> 1;
-  if (a === K) { if (t === 1) { c[0] = 0; c[1] = 0; } else { c[2] = 0; c[3] = 0; } }
-  for (const sq of [m.f, m.t]) {
-    if (sq === 63) c[0] = 0; else if (sq === 56) c[1] = 0; else if (sq === 7) c[2] = 0; else if (sq === 0) c[3] = 0;
-  }
-  return { b, t: -t, c, ep, hm: (a === P || cap || m.ep) ? 0 : s.hm + 1 };
+const piece=game.get(sq);
+if(piece&&piece.color==="w"){
+selected=sq;
+targets=game.moves({square:sq,verbose:true}).map(m=>m.to);
+}else{
+selected=null;targets=[];
+}
+render();
 }
 
-function legal(s) {
-  return pseudo(s).filter(m => !inCheck(make(s, m), s.t));
+function evaluate(){
+let score=0;
+const board=game.board();
+board.forEach(row=>row.forEach(p=>{
+if(p)score+=(p.color==="b"?1:-1)*values[p.type];
+}));
+return score;
 }
 
-function perft(s, d) {
-  if (d === 0) return 1;
-  let n = 0;
-  for (const m of legal(s)) n += perft(make(s, m), d - 1);
-  return n;
+function minimax(depth,alpha,beta){
+if(depth===0||game.game_over())return evaluate();
+
+const moves=game.moves();
+if(game.turn()==="b"){
+let best=-Infinity;
+for(const m of moves){
+game.move(m);
+best=Math.max(best,minimax(depth-1,alpha,beta));
+game.undo();
+alpha=Math.max(alpha,best);
+if(beta<=alpha)break;
+}
+return best;
+}else{
+let best=Infinity;
+for(const m of moves){
+game.move(m);
+best=Math.min(best,minimax(depth-1,alpha,beta));
+game.undo();
+beta=Math.min(beta,best);
+if(beta<=alpha)break;
+}
+return best;
+}
 }
 
-function posKey(s) { return s.b.join(',') + '|' + s.t + s.c.join('') + s.ep; }
+function computerMove(){
+if(game.game_over()||game.turn()!=="b")return;
 
-function insufficient(b) {
-  let minors = 0;
-  for (let i = 0; i < 64; i++) {
-    const a = Math.abs(b[i]);
-    if (a === P || a === R || a === Q) return false;
-    if (a === N || a === BI) minors++;
-  }
-  return minors <= 1;
+const moves=game.moves();
+if(!moves.length)return;
+
+const level=Number(document.getElementById("level").value);
+let chosen;
+
+if(level===0){
+chosen=moves[Math.floor(Math.random()*moves.length)];
+}else{
+let best=-Infinity;
+let candidates=[];
+const depth=level===1?1:2;
+
+for(const m of moves){
+game.move(m);
+let score=minimax(depth,-Infinity,Infinity);
+game.undo();
+
+if(score>best){
+best=score;candidates=[m];
+}else if(score===best){
+candidates.push(m);
+}
+}
+chosen=candidates[Math.floor(Math.random()*candidates.length)];
+}
+game.move(chosen);
+selected=null;targets=[];
+render();
 }
 
-/* Evaluation, from white's point of view. */
-function evalS(s) {
-  const b = s.b;
-  let sc = 0, npm = 0;
-  for (let i = 0; i < 64; i++) { const a = Math.abs(b[i]); if (a > 1 && a < 6) npm += VAL[a]; }
-  const endgame = npm < 2600;
-  for (let i = 0; i < 64; i++) {
-    const p = b[i];
-    if (!p) continue;
-    const a = Math.abs(p), side = p > 0 ? 1 : -1, r = i >> 3, c = i & 7;
-    const cd = Math.abs(r - 3.5) + Math.abs(c - 3.5);
-    let v = VAL[a];
-    if (a === P) {
-      const adv = side === 1 ? 6 - r : r - 1;
-      v += adv * 7 + (adv > 0 ? (3.5 - Math.abs(c - 3.5)) * 3 : 0) + (endgame ? adv * 6 : 0);
-    } else if (a === N) v += (7 - cd) * 7;
-    else if (a === BI) v += (7 - cd) * 3;
-    else if (a === Q) v += (7 - cd) * 1;
-    else if (a === R) { const home = side === 1 ? 7 : 0; if (r === (side === 1 ? 1 : 6)) v += 15; }
-    else if (a === K) {
-      if (endgame) v += (7 - cd) * 8;
-      else { const home = side === 1 ? 7 : 0; v += (r === home ? 14 : 0) + (c <= 2 || c >= 6 ? 12 : 0); }
-    }
-    sc += side * v;
-  }
-  return sc;
+function undoGame(){
+if(game.history().length===0)return;
+game.undo();
+if(game.turn()==="b"&&game.history().length>0)game.undo();
+selected=null;targets=[];
+render();
 }
 
-function orderScore(s, m) {
-  let sc = 0;
-  const v = s.b[m.t];
-  if (v || m.ep) sc += 10 * VAL[v ? Math.abs(v) : P] - VAL[Math.abs(s.b[m.f])] + 1000;
-  if (m.pr) sc += VAL[m.pr] + 900;
-  return sc;
+function newGame(){
+game.reset();
+selected=null;targets=[];
+render();
 }
 
-function quies(s, alpha, beta, q) {
-  const stand = evalS(s) * s.t;
-  if (stand >= beta || q === 0) return stand;
-  if (stand > alpha) alpha = stand;
-  const caps = pseudo(s).filter(m => s.b[m.t] || m.ep || m.pr).sort((x, y) => orderScore(s, y) - orderScore(s, x));
-  for (const m of caps) {
-    const n = make(s, m);
-    if (inCheck(n, s.t)) continue;
-    const sc = -quies(n, -beta, -alpha, q - 1);
-    if (sc >= beta) return sc;
-    if (sc > alpha) alpha = sc;
-  }
-  return alpha;
-}
-
-function negamax(s, d, alpha, beta, ply) {
-  if (s.hm >= 100) return 0;
-  const ms = legal(s);
-  if (!ms.length) return inCheck(s, s.t) ? -MATE + ply : 0;
-  if (d === 0) return quies(s, alpha, beta, 3);
-  ms.sort((x, y) => orderScore(s, y) - orderScore(s, x));
-  let best = -Infinity;
-  for (const m of ms) {
-    const sc = -negamax(make(s, m), d - 1, -beta, -alpha, ply + 1);
-    if (sc > best) best = sc;
-    if (sc > alpha) alpha = sc;
-    if (alpha >= beta) break;
-  }
-  return best;
-}
-
-function bestMove(s, level, seen) {
-  const ms = legal(s);
-  if (!ms.length) return null;
-  const depth = level;
-  const noise = level === 1 ? 90 : 0;
-  ms.sort((x, y) => orderScore(s, y) - orderScore(s, x));
-  let best = null, bestSc = -Infinity, alpha = -Infinity;
-  for (const m of ms) {
-    const n = make(s, m);
-    let sc;
-    if ((seen[posKey(n)] || 0) >= 2) sc = 0;
-    else sc = -negamax(n, depth - 1, -Infinity, noise ? Infinity : -alpha, 1);
-    sc += Math.random() * noise;
-    if (sc > bestSc) { bestSc = sc; best = m; if (!noise) alpha = Math.max(alpha, sc); }
-  }
-  return best;
-}
-
-const FILES = 'abcdefgh';
-function sqName(i) { return FILES[i & 7] + (8 - (i >> 3)); }
-function san(s, m, ms) {
-  let base;
-  if (m.castle) base = m.t > m.f ? 'O-O' : 'O-O-O';
-  else {
-    const p = Math.abs(s.b[m.f]), cap = s.b[m.t] || m.ep, dest = sqName(m.t);
-    if (p === P) base = (cap ? FILES[m.f & 7] + 'x' : '') + dest + (m.pr ? '=' + ' PNBRQK'[m.pr] : '');
-    else {
-      let dis = '';
-      const others = ms.filter(o => o !== m && s.b[o.f] === s.b[m.f] && o.t === m.t);
-      if (others.length) {
-        const sf = others.some(o => (o.f & 7) === (m.f & 7)), sr = others.some(o => (o.f >> 3) === (m.f >> 3));
-        if (!sf) dis = FILES[m.f & 7]; else if (!sr) dis = String(8 - (m.f >> 3)); else dis = sqName(m.f);
-      }
-      base = ' PNBRQK'[p] + dis + (cap ? 'x' : '') + dest;
-    }
-  }
-  const n = make(s, m);
-  if (inCheck(n, n.t)) base += legal(n).length ? '+' : '#';
-  return base;
-}
-/*END-ENGINE*/
-</script>
-<script>
-(function () {
-  const GLYPH = { 1: '♟', 2: '♞', 3: '♝', 4: '♜', 5: '♛', 6: '♚' };
-  const PNAME = { 1: 'प्यादा', 2: 'घोड़ा', 3: 'ऊँट', 4: 'हाथी', 5: 'वज़ीर', 6: 'राजा' };
-  const $ = id => document.getElementById(id);
-  const boardEl = $('board'), statusEl = $('status');
-  const sqEls = [];
-
-  const store = {
-    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
-  };
-
-  let settings = Object.assign({ mode: 'cpu', side: '1', level: '2', time: '0', board: 'green', sound: true, autoflip: false }, store.get('shatranj.settings', {}));
-  let stats = Object.assign({ w: 0, l: 0, d: 0 }, store.get('shatranj.stats', {}));
-
-  let cfg, states, entries, clocks, lastTick, gameId = 0, thinking = false, sel = -1, curLegal = [], result = null, pending = null, flipped = false, hint = null, viewOnly = false;
-
-  const cur = () => states[states.length - 1];
-  const colName = c => c === 1 ? 'सफ़ेद' : 'काला';
-  const glyph = p => GLYPH[Math.abs(p)] + '︎';
-  const isCpuTurn = () => cfg.mode === 'cpu' && cur().t !== cfg.human;
-  const canPlay = () => !result && !thinking && !pending && !isCpuTurn();
-
-  /* ---------- sound ---------- */
-  let actx = null;
-  function tone(freq, dur, delay, type, vol) {
-    if (!settings.sound) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + (delay || 0);
-      o.type = type || 'triangle'; o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
-    } catch (e) {}
-  }
-  const sfx = {
-    move() { tone(420, 0.07, 0, 'triangle', 0.18); },
-    cap() { tone(260, 0.12, 0, 'square', 0.1); tone(180, 0.1, 0.03, 'triangle', 0.15); },
-    check() { tone(660, 0.09, 0, 'sine', 0.15); tone(880, 0.12, 0.1, 'sine', 0.15); },
-    end() { tone(392, 0.2, 0, 'sine', 0.15); tone(330, 0.2, 0.2, 'sine', 0.15); tone(262, 0.4, 0.4, 'sine', 0.15); }
-  };
-
-  function toast(msg) {
-    const t = $('toast'); t.textContent = msg; t.hidden = false;
-    clearTimeout(toast.id); toast.id = setTimeout(() => { t.hidden = true; }, 2200);
-  }
-
-  /* ---------- board ---------- */
-  function buildBoard() {
-    boardEl.innerHTML = '';
-    for (let i = 0; i < 64; i++) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'sq'; b.setAttribute('role', 'gridcell');
-      b.addEventListener('click', () => onSquare(Number(b.dataset.sq)));
-      boardEl.appendChild(b); sqEls.push(b);
-    }
-  }
-
-  function startGame(saved) {
-    gameId++;
-    thinking = false; sel = -1; pending = null; hint = null; viewOnly = false; result = null;
-    ['promo', 'endBox', 'resignBox'].forEach(i => $(i).hidden = true);
-    if (saved) {
-      cfg = saved.cfg;
-      states = [initState()]; entries = [];
-      for (const mv of saved.moves) {
-        const s = states[states.length - 1];
-        const ms = legal(s);
-        const m = ms.find(x => x.f === mv[0] && x.t === mv[1] && (x.pr || 0) === mv[2]);
-        if (!m) { return startGame(null); }
-        entries.push({ m, san: san(s, m, ms), cap: s.b[m.t] ? Math.abs(s.b[m.t]) : (m.ep ? P : 0), by: s.t });
-        states.push(make(s, m));
-      }
-      clocks = saved.clocks;
-    } else {
-      let side = Number(settings.side);
-      if (side === 0) side = Math.random() < 0.5 ? 1 : -1;
-      cfg = { mode: settings.mode, human: side, level: Number(settings.level), time: Number(settings.time) };
-      states = [initState()]; entries = [];
-      clocks = { 1: cfg.time * 60000, '-1': cfg.time * 60000 };
-    }
-    flipped = cfg.mode === 'cpu' ? cfg.human === -1 : false;
-    lastTick = Date.now();
-    update();
-    maybeAI();
-  }
-
-  function seenCounts() {
-    const seen = {};
-    for (const s of states) { const k = posKey(s); seen[k] = (seen[k] || 0) + 1; }
-    return seen;
-  }
-
-  function winText(w) {
-    if (cfg.mode === 'cpu') return w === cfg.human ? 'आप जीत गए!' : 'कंप्यूटर जीता।';
-    return colName(w) + ' जीता!';
-  }
-
-  function finish(r) {
-    result = r;
-    if (cfg.mode === 'cpu' && !r.noStat) {
-      r.stat = r.winner === 0 ? 'd' : r.winner === cfg.human ? 'w' : 'l';
-      stats[r.stat]++;
-      store.set('shatranj.stats', stats);
-    }
-    store.del('shatranj.game');
-    sfx.end();
-  }
-
-  function evaluateBoard() {
-    const s = cur(), ms = legal(s);
-    curLegal = ms;
-    if (result) return;
-    const chk = inCheck(s, s.t);
-    if (!ms.length) {
-      if (chk) finish({ text: 'शह और मात! ' + winText(-s.t), winner: -s.t, kind: 'board' });
-      else finish({ text: 'स्टेलमेट (पात): खेल बराबर।', winner: 0, kind: 'board' });
-    } else if (s.hm >= 100) finish({ text: 'पचास चालों का नियम: खेल बराबर।', winner: 0, kind: 'board' });
-    else if (insufficient(s.b)) finish({ text: 'मोहरे कम हैं, मात संभव नहीं: खेल बराबर।', winner: 0, kind: 'board' });
-    else if ((seenCounts()[posKey(s)] || 0) >= 3) finish({ text: 'एक ही स्थिति तीन बार: खेल बराबर।', winner: 0, kind: 'board' });
-  }
-
-  function fmt(ms) {
-    ms = Math.max(0, ms);
-    if (ms < 10000) return '0:' + (ms / 1000).toFixed(1).padStart(4, '0');
-    const t = Math.floor(ms / 1000);
-    return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-  }
-
-  function update() {
-    evaluateBoard();
-    const s = cur();
-    const inChk = inCheck(s, s.t);
-    const last = entries.length ? entries[entries.length - 1].m : null;
-    for (let d = 0; d < 64; d++) {
-      const sq = flipped ? 63 - d : d, el = sqEls[d];
-      el.dataset.sq = sq;
-      const r = sq >> 3, c = sq & 7, p = s.b[sq];
-      el.className = 'sq' + ((r + c) % 2 ? ' dark' : '');
-      let html = '';
-      if ((d & 7) === 0) html += '<span class="co r">' + (8 - r) + '</span>';
-      if ((d >> 3) === 7) html += '<span class="co f">' + FILES[c] + '</span>';
-      if (p) html += '<span class="pc ' + (p > 0 ? 'w' : 'b') + '">' + glyph(p) + '</span>';
-      if (last && (last.f === sq || last.t === sq)) el.classList.add('last');
-      if (hint && (hint.f === sq || hint.t === sq)) el.classList.add('hint');
-      if (p === s.t * K && inChk) el.classList.add('chk');
-      if (sel === sq) el.classList.add('sel');
-      if (sel >= 0 && !result) {
-        const tm = curLegal.filter(m => m.f === sel && m.t === sq);
-        if (tm.length) { el.classList.add(p || tm[0].ep ? 'cap-t' : 'tgt'); html += '<span class="dot"></span>'; }
-      }
-      el.innerHTML = html;
-      el.setAttribute('aria-label', FILES[c] + (8 - r) + ' ' + (p ? colName(p > 0 ? 1 : -1) + ' ' + PNAME[Math.abs(p)] : 'खाली'));
-    }
-    boardEl.className = 'b-' + settings.board;
-
-    statusEl.classList.toggle('over', !!result);
-    if (result) statusEl.textContent = result.text;
-    else if (thinking) statusEl.innerHTML = 'कंप्यूटर सोच रहा है<span class="think"><i></i><i></i><i></i></span>';
-    else if (cfg.mode === 'cpu') statusEl.textContent = s.t === cfg.human ? (inChk ? 'शह! आपकी चाल है।' : 'आपकी चाल है।') : 'कंप्यूटर की चाल है।';
-    else statusEl.textContent = (inChk ? 'शह! ' : '') + colName(s.t) + ' की चाल है।';
-
-    const mv = $('moves');
-    if (!entries.length) mv.innerHTML = '<span class="empty">अभी कोई चाल नहीं चली।</span>';
-    else {
-      let h = '';
-      for (let i = 0; i < entries.length; i += 2) {
-        h += '<span class="n">' + (i / 2 + 1) + '.</span><span class="m' + (i === entries.length - 1 ? ' cur' : '') + '">' + entries[i].san + '</span>';
-        h += i + 1 < entries.length ? '<span class="m' + (i + 1 === entries.length - 1 ? ' cur' : '') + '">' + entries[i + 1].san + '</span>' : '<span></span>';
-      }
-      mv.innerHTML = h; mv.scrollTop = mv.scrollHeight;
-    }
-
-    const topColor = flipped ? 1 : -1, botColor = -topColor;
-    const nm = c => cfg.mode === 'cpu' ? (c === cfg.human ? 'आप' : 'कंप्यूटर') + ' (' + colName(c) + ')' : colName(c) + ' खिलाड़ी';
-    $('topName').textContent = nm(topColor); $('botName').textContent = nm(botColor);
-    const capBy = { 1: [], '-1': [] };
-    let score = 0;
-    for (const en of entries) if (en.cap) { capBy[en.by].push(en.cap); score += en.by * VAL[en.cap]; }
-    const show = col => {
-      const arr = capBy[col].slice().sort((a, b) => b - a).map(x => GLYPH[x] + '︎').join('');
-      const adv = score * col;
-      return arr + (adv > 0 ? '<span class="adv">+' + Math.round(adv / 100) + '</span>' : '');
-    };
-    $('topCap').innerHTML = show(topColor); $('botCap').innerHTML = show(botColor);
-
-    const timed = cfg.time > 0;
-    $('topClk').hidden = $('botClk').hidden = !timed;
-    renderClocks();
-
-    $('stW').textContent = stats.w; $('stL').textContent = stats.l; $('stD').textContent = stats.d;
-    $('undoBtn').disabled = thinking || states.length < 2 || (result && result.kind !== 'board');
-    $('hintBtn').disabled = !canPlay();
-    $('resignBtn').disabled = !!result || thinking;
-    $('pgnBtn').disabled = !entries.length;
-    $('sideL').style.display = $('levelL').style.display = settings.mode === 'cpu' ? '' : 'none';
-    $('afL').style.display = settings.mode === 'two' ? '' : 'none';
-
-    if (result && !viewOnly) { $('endText').textContent = result.text; $('endBox').hidden = false; }
-    save();
-  }
-
-  function renderClocks() {
-    if (cfg.time <= 0) return;
-    const topColor = flipped ? 1 : -1, botColor = -topColor;
-    const ticking = !result && entries.length > 0 ? cur().t : 0;
-    for (const [id, col] of [['topClk', topColor], ['botClk', botColor]]) {
-      const el = $(id);
-      el.textContent = fmt(clocks[col]);
-      el.classList.toggle('on', ticking === col);
-      el.classList.toggle('low', clocks[col] < 30000);
-    }
-  }
-
-  function save() {
-    if (result || !entries.length) return;
-    store.set('shatranj.game', { cfg, clocks, moves: entries.map(e => [e.m.f, e.m.t, e.m.pr || 0]) });
-  }
-
-  setInterval(() => {
-    const now = Date.now(), dt = now - lastTick; lastTick = now;
-    if (!cfg || cfg.time <= 0 || result || !entries.length) return;
-    const col = cur().t;
-    clocks[col] -= dt;
-    if (clocks[col] <= 0) {
-      clocks[col] = 0;
-      const w = -col;
-      // a flag only loses if the opponent could still mate; otherwise it is a draw
-      const draw = insufficient(cur().b);
-      gameId++; thinking = false; pending = null; $('promo').hidden = true;
-      finish(draw ? { text: col === 1 ? 'सफ़ेद का समय खत्म, पर मात संभव नहीं: बराबर।' : 'काले का समय खत्म, पर मात संभव नहीं: बराबर।', winner: 0, kind: 'time' }
-                  : { text: colName(col) + ' का समय खत्म। ' + winText(w), winner: w, kind: 'time' });
-      update();
-    } else renderClocks();
-  }, 200);
-
-  /* ---------- play ---------- */
-  function onSquare(sq) {
-    if (!canPlay()) return;
-    const s = cur();
-    if (sel >= 0) {
-      const tm = curLegal.filter(m => m.f === sel && m.t === sq);
-      if (tm.length) { if (tm[0].pr) askPromotion(tm); else play(tm[0]); return; }
-    }
-    const p = s.b[sq];
-    sel = (p && (p > 0 ? 1 : -1) === s.t && curLegal.some(m => m.f === sq)) ? sq : -1;
-    update();
-  }
-
-  function askPromotion(tm) {
-    pending = tm;
-    const box = $('promoOpts'); box.innerHTML = '';
-    for (const pr of [Q, R, BI, N]) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'pbtn'; b.textContent = GLYPH[pr] + '︎'; b.setAttribute('aria-label', PNAME[pr]);
-      b.addEventListener('click', () => { const m = tm.find(x => x.pr === pr); pending = null; $('promo').hidden = true; play(m); });
-      box.appendChild(b);
-    }
-    $('promo').hidden = false; box.firstChild.focus();
-  }
-
-  function play(m) {
-    const s = cur();
-    const text = san(s, m, curLegal);
-    const capPiece = s.b[m.t] ? Math.abs(s.b[m.t]) : (m.ep ? P : 0);
-    entries.push({ m, san: text, cap: capPiece, by: s.t });
-    states.push(make(s, m));
-    sel = -1; hint = null; lastTick = Date.now();
-    if (cfg.mode === 'two' && settings.autoflip) flipped = cur().t === -1;
-    update();
-    if (!result) { if (text.includes('+')) sfx.check(); else if (capPiece) sfx.cap(); else sfx.move(); }
-    maybeAI();
-  }
-
-  function maybeAI() {
-    if (result || !isCpuTurn()) return;
-    thinking = true; update();
-    const id = gameId;
-    setTimeout(() => {
-      if (id !== gameId) return;
-      const m = bestMove(cur(), cfg.level, seenCounts());
-      thinking = false;
-      if (!m) { update(); return; }
-      play(m);
-    }, 80);
-  }
-
-  /* ---------- buttons ---------- */
-  $('newBtn').addEventListener('click', () => { startGame(null); });
-  $('endNew').addEventListener('click', () => startGame(null));
-  $('endView').addEventListener('click', () => { viewOnly = true; $('endBox').hidden = true; });
-  $('flipBtn').addEventListener('click', () => { flipped = !flipped; update(); });
-  $('undoBtn').addEventListener('click', () => {
-    if (thinking || states.length < 2) return;
-    gameId++;
-    if (cfg.mode === 'cpu') { do { states.pop(); entries.pop(); } while (states.length > 1 && cur().t !== cfg.human); }
-    else { states.pop(); entries.pop(); if (settings.autoflip) flipped = cur().t === -1; }
-    if (result) { if (result.stat) { stats[result.stat]--; store.set('shatranj.stats', stats); } result = null; $('endBox').hidden = true; viewOnly = false; }
-    sel = -1; hint = null; pending = null; $('promo').hidden = true; lastTick = Date.now();
-    update(); maybeAI();
-  });
-  $('hintBtn').addEventListener('click', () => {
-    if (!canPlay()) return;
-    const id = gameId;
-    toast('संकेत ढूँढ रहा हूँ…');
-    setTimeout(() => {
-      if (id !== gameId) return;
-      const m = bestMove(cur(), 3, seenCounts());
-      if (m) { hint = { f: m.f, t: m.t }; sel = -1; update(); }
-    }, 30);
-  });
-  $('resignBtn').addEventListener('click', () => { if (!result) $('resignBox').hidden = false; });
-  $('resignNo').addEventListener('click', () => { $('resignBox').hidden = true; });
-  $('resignYes').addEventListener('click', () => {
-    $('resignBox').hidden = true;
-    gameId++; thinking = false;
-    const loser = cfg.mode === 'cpu' ? cfg.human : cur().t;
-    finish({ text: colName(loser) + ' ने हार मान ली। ' + winText(-loser), winner: -loser, kind: 'resign' });
-    update();
-  });
-  $('pgnBtn').addEventListener('click', () => {
-    const r = !result ? '*' : result.winner === 1 ? '1-0' : result.winner === -1 ? '0-1' : '1/2-1/2';
-    const d = new Date(), ds = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
-    const wn = cfg.mode === 'cpu' ? (cfg.human === 1 ? 'Player' : 'Computer') : 'White';
-    const bn = cfg.mode === 'cpu' ? (cfg.human === -1 ? 'Player' : 'Computer') : 'Black';
-    let mv = '';
-    entries.forEach((e, i) => { mv += (i % 2 === 0 ? (i / 2 + 1) + '. ' : '') + e.san + ' '; });
-    const pgn = '[Event "Shatranj"]\n[Date "' + ds + '"]\n[White "' + wn + '"]\n[Black "' + bn + '"]\n[Result "' + r + '"]\n\n' + mv + r;
-    const fallback = () => {
-      const ta = document.createElement('textarea'); ta.value = pgn; document.body.appendChild(ta); ta.select();
-      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta); toast(ok ? 'चालें कॉपी हो गईं।' : 'कॉपी नहीं हो सकी।');
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pgn).then(() => toast('चालें कॉपी हो गईं।'), fallback);
-    else fallback();
-  });
-
-  /* ---------- settings ---------- */
-  const bind = (id, key, isCheck) => {
-    const el = $(id);
-    if (isCheck) el.checked = !!settings[key]; else el.value = settings[key];
-    el.addEventListener('change', () => {
-      settings[key] = isCheck ? el.checked : el.value;
-      store.set('shatranj.settings', settings);
-      if (key === 'board' || key === 'mode') update();
-      if (key === 'sound' && el.checked) sfx.move();
-      if (key === 'autoflip' && cfg.mode === 'two') { flipped = settings.autoflip ? cur().t === -1 : false; update(); }
-    });
-  };
-  bind('mode', 'mode'); bind('side', 'side'); bind('level', 'level'); bind('time', 'time');
-  bind('boardTheme', 'board'); bind('sound', 'sound', true); bind('autoflip', 'autoflip', true);
-
-  buildBoard();
-  const saved = store.get('shatranj.game', null);
-  if (saved && saved.cfg && Array.isArray(saved.moves) && saved.moves.length) {
-    try { startGame(saved); toast('पिछला अधूरा खेल फिर से खोला गया।'); } catch (e) { store.del('shatranj.game'); startGame(null); }
-  } else startGame(null);
-})();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
+render();
 }
 </script>
 </body>
