@@ -1,13 +1,9 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
   "name": "Chess Master India",
-  "orientation": "any",
-  "scope": "/",
   "short_name": "ChessMaster",
-  "start_url": "/",
-  "theme_color": "#ffffff",
-  "id": "chess-master-india",
-  "description": "Play chess online with Chess Master India. Enjoy a smart and fun chess game."
+  "description": "Chess Master India - Play chess online and enjoy the game with friends.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#000000"
 }
