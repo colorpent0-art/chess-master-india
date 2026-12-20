@@ -1,23 +1,13 @@
 {
-  "name": "Chess Master India",
-  "short_name": "Chess India",
-  "start_url": "../",
-  "scope": "../",
+  "background_color": "#ffffff",
+  "dir": "ltr",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#151b24",
-  "theme_color": "#d9ad55",
-  "description": "Play chess against AI",
-  "icons": [
-    {
-      "src": "../icon-192(1).png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "../icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+  "name": "Chess Master India",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "ChessMaster",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "chess-master-india",
+  "description": "Play chess online with Chess Master India. Enjoy a smart and fun chess game."
 }
