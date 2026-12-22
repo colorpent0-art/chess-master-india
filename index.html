@@ -104,7 +104,7 @@ if(game.game_over()||game.turn()!=="w")return;
 
 if(selected){
 let move=game.move({from:selected,to:sq,promotion:"q"});
-if(move){
+if(move){playMoveSound();
 selected=null;targets=[];render();
 if(!game.game_over())setTimeout(computerMove,3000);
 return;
