@@ -116,15 +116,6 @@ return;
 }
 }
 
-const piece=game.get(sq);
-if(piece&&piece.color==="w"){
-selected=sq;
-targets=game.moves({square:sq,verbose:true}).map(m=>m.to);
-}else{
-selected=null;targets=[];
-}
-render();
-}
 
 const piece=game.get(sq);
 if(piece&&piece.color==="w"){
