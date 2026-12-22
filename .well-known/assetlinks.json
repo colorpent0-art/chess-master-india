@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.colorpent0_art.twa",
+    "sha256_cert_fingerprints": ["63:03:C5:3F:E9:E5:0A:F8:7C:1B:0E:25:3B:D3:16:8D:32:FD:0A:9B:97:A6:95:84:6B:99:FF:7E:09:A4:CE:61"]
+  }
+}]
