@@ -37,7 +37,14 @@ button{background:#d9ad55;color:#171717;font-weight:bold;margin:5px}
 
   <button>⚙️ Settings</button>
 </div>
-<div class="panel">
+<div class="panel"><script>
+document.querySelector(".panel").style.display = "none";
+
+function startComputer() {
+  document.getElementById("homeScreen").style.display = "none";
+  document.querySelector(".panel").style.display = "block";
+}
+</script>
 <h1>♟ CHESS MASTER INDIA</h1>
 <div class="sub">Play Chess • Challenge AI</div>
 
