@@ -208,5 +208,14 @@ render();
 render();
 }
 </script>
+  <audio id="moveSound" src="https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/sound/standard/Move.mp3"></audio>
+
+<script>
+function playMoveSound() {
+  const sound = document.getElementById("moveSound");
+  sound.currentTime = 0;
+  sound.play();
+}
+</script>
 </body>
 </html>
