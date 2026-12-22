@@ -104,11 +104,26 @@ if(game.game_over()||game.turn()!=="w")return;
 
 if(selected){
 let move=game.move({from:selected,to:sq,promotion:"q"});
-if(move){playMoveSound();
+if(move){
+if(move.captured){
+playCaptureSound();
+}else{
+playMoveSound();
+}
 selected=null;targets=[];render();
 if(!game.game_over())setTimeout(computerMove,3000);
 return;
 }
+}
+
+const piece=game.get(sq);
+if(piece&&piece.color==="w"){
+selected=sq;
+targets=game.moves({square:sq,verbose:true}).map(m=>m.to);
+}else{
+selected=null;targets=[];
+}
+render();
 }
 
 const piece=game.get(sq);
