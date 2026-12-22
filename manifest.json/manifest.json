@@ -1,9 +1,0 @@
-{
-  "name": "Chess Master India",
-  "short_name": "ChessMaster",
-  "description": "Chess Master India - Play chess online and enjoy the game with friends.",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#000000"
-}
