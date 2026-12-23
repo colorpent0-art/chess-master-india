@@ -291,14 +291,12 @@ let blackPoints=0;
 let whitePieces=[];
 let blackPieces=[];
 
-const points={
-p:1,n:3,b:3,r:5,q:9
-};
+const points={p:1,n:3,b:3,r:5,q:9};
 
 game.history({verbose:true}).forEach(move=>{
 if(!move.captured)return;
 
-const value=points[move.captured];
+let value=points[move.captured];
 
 if(move.color==="w"){
 whitePoints+=value;
@@ -308,6 +306,13 @@ blackPoints+=value;
 blackPieces.push(symbols.w[move.captured]);
 }
 });
+
+document.getElementById("computerCapture").innerHTML=
+"मारलेले मोहरे: "+blackPieces.join(" ")+" | Points: +"+blackPoints;
+
+document.getElementById("userCapture").innerHTML=
+"मारलेले मोहरे: "+whitePieces.join(" ")+" | Points: +"+whitePoints;
+}
 
 document.getElementById("captureScore").innerHTML=`
 <div>👤 You: ${whitePieces.join(" ")} | +${whitePoints} Points</div>
