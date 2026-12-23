@@ -11,14 +11,34 @@
 <style>
 #homeScreen {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  background: #151b24;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  background: linear-gradient(145deg, #101820, #263b50);
+  z-index: 999;
+}
+
+#homeScreen h1 {
+  color: #f5c542;
+  font-size: 27px;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+#homeScreen button {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px;
+  border: 1px solid #d6ad45;
+  border-radius: 14px;
+  background: #1d3042;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
 }
 *{box-sizing:border-box}
 body{margin:0;background:#151b24;color:white;font-family:Arial;text-align:center;padding:15px}
