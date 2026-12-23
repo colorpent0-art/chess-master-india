@@ -103,7 +103,9 @@ button{background:#d9ad55;color:#171717;font-weight:bold;margin:5px}
 <button>🏆 Rankings</button>
   <button>⚙️ Settings</button>
 </div>
-<div class="panel"><script>
+
+<div class="panel">
+<script>
 document.querySelector(".panel").style.display = "none";
 
 function startComputer() {
@@ -111,17 +113,58 @@ function startComputer() {
   document.querySelector(".panel").style.display = "block";
 }
 </script>
-<h1>♟ CHESS MASTER INDIA</h1>
-<div class="sub">Play Chess • Challenge AI</div>
 
-<div>
-<label>AI Level:</label>
-<select id="level">
-<option value="0">Easy</option>
-<option value="1" selected>Medium</option>
-<option value="2">Hard</option>
-</select>
+<div class="game-header">
+  <span>♘</span>
+  <h1>CHESS MASTER</h1>
+  <span>♕</span>
+  <small>INDIA • PLAY THINK WIN</small>
 </div>
+
+<div class="sub">♟ Play Chess • Challenge AI</div>
+
+<div class="player-card">
+  <span>🤖</span>
+  <div>
+    <b>Computer</b>
+    <div class="small">Black ♚</div>
+  </div>
+  <span>AI PLAYER</span>
+</div>
+
+<div class="move-history">
+  <b>GAME STATUS</b>
+  <div id="status">आप White हैं। आपकी चाल है।</div>
+</div>
+
+<div id="board"></div>
+
+<div class="player-card">
+  <span>👤</span>
+  <div>
+    <b>You</b>
+    <div class="small">White ♔</div>
+  </div>
+  <span>PLAYER 1</span>
+</div>
+
+<div class="ai-settings">
+  <label>AI Level:</label>
+  <select id="level">
+    <option value="0">Easy</option>
+    <option value="1" selected>Medium</option>
+    <option value="2">Hard</option>
+  </select>
+</div>
+
+<div class="controls">
+  <button onclick="undoGame()">↶ Undo</button>
+  <button onclick="newGame()">⟳ New Game</button>
+</div>
+
+<div class="small">Chess Master India © 2026</div>
+</div>
+
 
 <div id="status">आप White हैं। आपकी चाल है।</div>
 <div id="board"></div>
