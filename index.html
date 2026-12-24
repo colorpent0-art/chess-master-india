@@ -332,8 +332,25 @@ function render(){
 
  if(piece){
  const span=document.createElement("span");
- span.textContent=glyph[piece.color==="w"?piece.type.toUpperCase():piece.type];
- span.className=piece.color==="w"?"white-piece":"black-piece";
+
+ span.textContent = glyph[
+   piece.color === "w"
+   ? piece.type.toUpperCase()
+   : piece.type
+ ];
+
+ span.className = piece.color === "w"
+   ? "white-piece"
+   : "black-piece";
+
+ if(piece.color === "w"){
+   span.style.setProperty("color","#ffffff","important");
+   span.style.setProperty("-webkit-text-fill-color","#ffffff","important");
+ }else{
+   span.style.setProperty("color","#000000","important");
+   span.style.setProperty("-webkit-text-fill-color","#000000","important");
+ }
+
  div.appendChild(span);
  }
 
