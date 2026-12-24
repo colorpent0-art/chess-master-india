@@ -1,212 +1,660 @@
 
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chess Master India</title>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#151b24;color:white;font-family:Arial;text-align:center;padding:15px}
-h1{color:#e9bd61;font-size:26px}
-.sub{color:#aaa;margin-bottom:18px}
-.panel{max-width:480px;margin:auto}
-select,button{padding:12px;border:0;border-radius:9px;font-size:15px}
-select{background:#303b49;color:white;margin:8px}
-button{background:#d9ad55;color:#171717;font-weight:bold;margin:5px}
-#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(94vw,440px);margin:18px auto;border:4px solid #d9ad55;border-radius:4px;overflow:hidden}
-.square{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(27px,8vw,48px);cursor:pointer;position:relative}
-.light{background:#f0d9b5;color:#222}
-.dark{background:#a66f48;color:#222}
-.selected{background:#e6cf35!important}
-.target:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:#247a42;opacity:.8}
-#status{background:#273344;padding:14px;border-radius:10px;margin:12px auto;max-width:440px}
-.controls{margin:15px}
-.small{font-size:12px;color:#aaa;margin-top:20px}
+body{
+ margin:0;
+ background:#101722;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ text-align:center;
+ padding:17px 8px;
+ background:#182638;
+ border-bottom:2px solid #c49b55;
+}
+header h1{
+ margin:0;
+ font-size:25px;
+ color:#e7bd72;
+ letter-spacing:2px;
+}
+header p{
+ margin:7px 0 0;
+ color:#aaa;
+ font-size:12px;
+ letter-spacing:2px;
+}
+.container{
+ max-width:520px;
+ margin:auto;
+ padding:12px;
+}
+.card{
+ background:#1b2939;
+ border:1px solid #34465c;
+ border-radius:12px;
+ padding:12px;
+ margin-bottom:12px;
+}
+label{color:#e7bd72;font-size:13px}
+select,input,button{
+ border:0;
+ border-radius:7px;
+ padding:11px;
+ font-size:14px;
+}
+select,input{
+ background:#26394e;
+ color:white;
+ width:100%;
+ margin-top:7px;
+}
+button{
+ background:#c49b55;
+ color:#17202c;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.4}
+.controls{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+}
+.controls button{width:100%}
+#board{
+ width:100%;
+ aspect-ratio:1;
+ display:grid;
+ grid-template-columns:repeat(8,1fr);
+ border:4px solid #c49b55;
+ border-radius:5px;
+ overflow:hidden;
+}
+.square{
+ position:relative;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-size:clamp(27px,9vw,48px);
+ cursor:pointer;
+ user-select:none;
+}
+.light{background:#f0d9b5}
+.dark{background:#b58863}
+.white-piece{
+ color:#fffdf4;
+ text-shadow:1px 2px 2px #222;
+}
+.black-piece{
+ color:#171717;
+ text-shadow:1px 1px 2px #eee;
+}
+.selected{background:#e7d34e!important}
+.square.target:after{
+ content:"";
+ position:absolute;
+ width:25%;
+ height:25%;
+ border-radius:50%;
+ background:#176b38aa;
+}
+.square.capture:after{
+ content:"";
+ position:absolute;
+ inset:3px;
+ border:4px solid #176b38aa;
+ border-radius:50%;
+}
+.coord{
+ position:absolute;
+ font-size:9px;
+ bottom:2px;
+ right:3px;
+ color:#55452f;
+}
+#status{
+ text-align:center;
+ color:#e7bd72;
+ font-weight:bold;
+ padding:10px;
+}
+.info{
+ display:flex;
+ justify-content:space-between;
+ color:#ddd;
+ font-size:13px;
+ margin-bottom:10px;
+}
+.small{font-size:12px;color:#aaa}
+#moves{
+ max-height:110px;
+ overflow:auto;
+ color:#ddd;
+ font-size:13px;
+ line-height:1.8;
+}
+#promotion{
+ display:none;
+ gap:7px;
+ margin-top:10px;
+}
+#promotion button{flex:1}
+footer{
+ text-align:center;
+ padding:15px;
+ color:#718096;
+ font-size:11px;
+}
 </style>
 </head>
-<body>
-<div class="panel">
-<h1>♟ CHESS MASTER INDIA</h1>
-<div class="sub">Play Chess • Challenge AI</div>
 
-<div>
-<label>AI Level:</label>
+<body>
+
+<header>
+<h1>♞ CHESS MASTER INDIA ♛</h1>
+<p>PREMIUM CHESS EXPERIENCE</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<label>GAME MODE</label>
+<select id="mode" onchange="changeMode()">
+<option value="ai">Play with Computer</option>
+<option value="online">Online Multiplayer</option>
+</select>
+
+<div id="aiOptions" style="margin-top:12px">
+<label>AI DIFFICULTY</label>
 <select id="level">
-<option value="0">Easy</option>
-<option value="1" selected>Medium</option>
-<option value="2">Hard</option>
+<option value="1">Easy</option>
+<option value="2">Medium</option>
+<option value="3">Hard</option>
 </select>
 </div>
 
-<div id="status">आप White हैं। आपकी चाल है।</div>
+<div id="onlineOptions" style="display:none;margin-top:12px">
+<label>ROOM ID</label>
+<input id="room" placeholder="Enter room ID">
+
+<div class="controls" style="margin-top:10px">
+<button onclick="createRoom()">Create Room</button>
+<button onclick="joinRoom()">Join Room</button>
+</div>
+<div id="connection" class="small" style="margin-top:10px">
+Not connected
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="info">
+<span id="player1">♔ White</span>
+<span id="player2">♚ Black</span>
+</div>
+
+<div id="status">White to move</div>
+
 <div id="board"></div>
 
-<div class="controls">
-<button onclick="undoGame()">↶ Undo</button>
-<button onclick="newGame()">⟳ New Game</button>
+<div id="promotion">
+<button onclick="promote('q')">♕ Queen</button>
+<button onclick="promote('r')">♖ Rook</button>
+<button onclick="promote('b')">♗ Bishop</button>
+<button onclick="promote('n')">♘ Knight</button>
 </div>
-<div class="small">आप: White ♔ | Computer: Black ♚</div>
-<div class="small">Chess Master India © 2026</div>
+</div>
+
+<div class="card">
+<div class="controls">
+<button onclick="undo()">↶ Undo</button>
+<button onclick="restart()">⟳ New Game</button>
+<button onclick="soundToggle()" id="soundBtn">🔊 Sound ON</button>
+<button onclick="flipBoard()">⇅ Flip Board</button>
+</div>
+</div>
+
+<div class="card">
+<label>MOVE HISTORY</label>
+<div id="moves">Game started</div>
+</div>
+
+<footer>
+CHESS MASTER INDIA • PREMIUM EDITION
+</footer>
+
 </div>
 
 <script>
-if(typeof Chess==="undefined"){
-document.getElementById("status").textContent=
-"इंटरनेट चालू करें ताकि Chess Engine लोड हो सके।";
-}else{
-let game=new Chess();
+const game=new Chess();
+
 let selected=null;
 let targets=[];
+let history=[];
+let flipped=false;
+let sound=true;
+let aiBusy=false;
+let peer=null;
+let conn=null;
+let myColor="w";
+let onlineReady=false;
+let pendingPromotion=null;
 
-const symbols={
-w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},
-b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}
+const board=document.getElementById("board");
+
+const pieces={
+ K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",
+ k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"
 };
-const values={p:100,n:320,b:330,r:500,q:900,k:20000};
+
+const files="abcdefgh";
+
+function audio(frequency){
+ if(!sound)return;
+ try{
+ const ctx=new(window.AudioContext||window.webkitAudioContext)();
+ const osc=ctx.createOscillator();
+ const gain=ctx.createGain();
+ osc.frequency.value=frequency;
+ gain.gain.value=.07;
+ osc.connect(gain);
+ gain.connect(ctx.destination);
+ osc.start();
+ osc.stop(ctx.currentTime+.12);
+ }catch(e){}
+}
 
 function render(){
-const board=document.getElementById("board");
-board.innerHTML="";
-const rows=game.board();
+ board.innerHTML="";
 
-rows.forEach((row,r)=>{
-row.forEach((piece,c)=>{
-const sq="abcdefgh"[c]+(8-r);
-const el=document.createElement("div");
-el.className="square "+((r+c)%2?"dark":"light");
-if(selected===sq)el.classList.add("selected");
-if(targets.includes(sq))el.classList.add("target");
-if(piece)el.textContent=symbols[piece.color][piece.type];
-el.onclick=()=>clickSquare(sq);
-board.appendChild(el);
-});
-});
-updateStatus();
+ let squares=[];
+ for(let r=0;r<8;r++)
+ for(let c=0;c<8;c++)
+ squares.push(files[c]+(8-r));
+
+ if(flipped)squares.reverse();
+
+ const legal=game.moves({verbose:true});
+
+ squares.forEach(sq=>{
+ const f=files.indexOf(sq[0]);
+ const r=8-Number(sq[1]);
+ const p=game.get(sq);
+
+ const div=document.createElement("div");
+ div.className="square "+((r+f)%2===0?"light":"dark");
+
+ if(selected===sq)div.classList.add("selected");
+
+ const move=legal.find(m=>m.from===selected&&m.to===sq);
+ if(move)div.classList.add(p?"capture":"target");
+
+ if(p){
+ const span=document.createElement("span");
+ span.textContent=pieces[p.color==="w"?p.type.toUpperCase():p.type];
+ span.className=p.color==="w"?"white-piece":"black-piece";
+ div.appendChild(span);
+ }
+
+ if((!flipped&&f===0)||(flipped&&f===7)){
+ const coord=document.createElement("span");
+ coord.className="coord";
+ coord.textContent=sq[1];
+ div.appendChild(coord);
+ }
+
+ div.onclick=()=>clickSquare(sq);
+ board.appendChild(div);
+ });
+
+ updateStatus();
+ updateHistory();
 }
 
 function updateStatus(){
-const s=document.getElementById("status");
-if(game.in_checkmate()){
-s.textContent=game.turn()==="w"?"Checkmate! Computer जीत गया।":"Checkmate! आप जीत गए!";
-}else if(game.in_draw()){
-s.textContent="गेम Draw हो गया!";
-}else if(game.in_check()){
-s.textContent=(game.turn()==="w"?"आप":"Computer")+" को Check है!";
-}else{
-s.textContent=game.turn()==="w"?"आपकी चाल (White)":"Computer सोच रहा है...";
+ let status="";
+
+ if(game.in_checkmate()){
+ status="CHECKMATE! "+(game.turn()==="w"?"BLACK":"WHITE")+" WINS";
+ }else if(game.in_draw()){
+ status="DRAW GAME";
+ }else if(game.in_check()){
+ status=(game.turn()==="w"?"WHITE":"BLACK")+" IN CHECK!";
+ }else{
+ status=(game.turn()==="w"?"WHITE":"BLACK")+" TO MOVE";
+ }
+
+ if(aiBusy)status="COMPUTER THINKING...";
+ if(document.getElementById("mode").value==="online"&&!onlineReady)
+ status="WAITING FOR ONLINE PLAYER";
+
+ document.getElementById("status").textContent=status;
 }
+
+function updateHistory(){
+ const h=game.history();
+ let output="";
+
+ for(let i=0;i<h.length;i+=2){
+ output+=(Math.floor(i/2)+1)+". "+h[i]+" "+(h[i+1]||"")+"<br>";
+ }
+ document.getElementById("moves").innerHTML=output||"Game started";
 }
 
 function clickSquare(sq){
-if(game.game_over()||game.turn()!=="w")return;
+ if(aiBusy||game.game_over())return;
 
-if(selected){
-let move=game.move({from:selected,to:sq,promotion:"q"});
-if(move){
-selected=null;targets=[];render();
-if(!game.game_over())setTimeout(computerMove,3000);
-return;
-}
+ if(document.getElementById("mode").value==="online"){
+ if(!onlineReady||game.turn()!==myColor)return;
+ }
+
+ const p=game.get(sq);
+
+ if(selected){
+ const m=game.moves({square:selected,verbose:true})
+ .filter(x=>x.to===sq);
+
+ if(m.length){
+ if(m.some(x=>x.flags.includes("p"))){
+ pendingPromotion={from:selected,to:sq};
+ document.getElementById("promotion").style.display="flex";
+ return;
+ }
+ makeMove(selected,sq);
+ return;
+ }
+ }
+
+ if(p&&p.color===game.turn()){
+ selected=sq;
+ }else{
+ selected=null;
+ }
+ render();
 }
 
-const piece=game.get(sq);
-if(piece&&piece.color==="w"){
-selected=sq;
-targets=game.moves({square:sq,verbose:true}).map(m=>m.to);
-}else{
-selected=null;targets=[];
+function promote(piece){
+ if(!pendingPromotion)return;
+
+ const m=pendingPromotion;
+ pendingPromotion=null;
+ document.getElementById("promotion").style.display="none";
+
+ makeMove(m.from,m.to,piece);
 }
-render();
+
+function makeMove(from,to,promotion="q",remote=false){
+ const before=game.fen();
+
+ const move=game.move({
+ from:from,
+ to:to,
+ promotion:promotion
+ });
+
+ if(!move)return;
+
+ history.push(before);
+ audio(move.captured?220:440);
+
+ selected=null;
+ render();
+
+ if(!remote&&document.getElementById("mode").value==="online"){
+ sendMove({from,to,promotion});
+ }
+
+ if(!remote&&document.getElementById("mode").value==="ai"&&game.turn()==="b"&&!game.game_over()){
+ aiBusy=true;
+ render();
+ setTimeout(computerMove,300);
+ }
+}
+
+function undo(){
+ if(aiBusy)return;
+
+ if(document.getElementById("mode").value==="online"){
+ alert("Undo is disabled in online mode.");
+ return;
+ }
+
+ if(history.length===0)return;
+
+ game.undo();
+ history.pop();
+
+ if(document.getElementById("mode").value==="ai"&&game.turn()==="b"){
+ game.undo();
+ history.pop();
+ }
+
+ selected=null;
+ render();
+}
+
+function restart(){
+ if(document.getElementById("mode").value==="online"){
+ if(!confirm("Restart local board? Both players should restart together."))return;
+ }
+
+ game.reset();
+ history=[];
+ selected=null;
+ aiBusy=false;
+ pendingPromotion=null;
+ document.getElementById("promotion").style.display="none";
+ render();
+}
+
+function flipBoard(){
+ flipped=!flipped;
+ render();
+}
+
+function soundToggle(){
+ sound=!sound;
+ document.getElementById("soundBtn").textContent=sound?"🔊 Sound ON":"🔇 Sound OFF";
+}
+
+function changeMode(){
+ const mode=document.getElementById("mode").value;
+ document.getElementById("aiOptions").style.display=mode==="ai"?"block":"none";
+ document.getElementById("onlineOptions").style.display=mode==="online"?"block":"none";
+ restart();
 }
 
 function evaluate(){
-let score=0;
-const board=game.board();
-board.forEach(row=>row.forEach(p=>{
-if(p)score+=(p.color==="b"?1:-1)*values[p.type];
-}));
-return score;
+ const values={p:100,n:320,b:330,r:500,q:900,k:20000};
+ let score=0;
+
+ game.board().forEach(row=>row.forEach(p=>{
+ if(p)score+=(p.color==="w"?1:-1)*values[p.type];
+ }));
+
+ return score;
 }
 
 function minimax(depth,alpha,beta){
-if(depth===0||game.game_over())return evaluate();
+ if(depth===0||game.game_over()){
+ return evaluate();
+ }
 
-const moves=game.moves();
-if(game.turn()==="b"){
-let best=-Infinity;
-for(const m of moves){
-game.move(m);
-best=Math.max(best,minimax(depth-1,alpha,beta));
-game.undo();
-alpha=Math.max(alpha,best);
-if(beta<=alpha)break;
-}
-return best;
-}else{
-let best=Infinity;
-for(const m of moves){
-game.move(m);
-best=Math.min(best,minimax(depth-1,alpha,beta));
-game.undo();
-beta=Math.min(beta,best);
-if(beta<=alpha)break;
-}
-return best;
-}
+ const moves=game.moves({verbose:true});
+
+ if(game.turn()==="b"){
+ let best=Infinity;
+
+ for(const m of moves){
+ game.move(m);
+ const score=minimax(depth-1,alpha,beta);
+ game.undo();
+
+ best=Math.min(best,score);
+ beta=Math.min(beta,best);
+ if(beta<=alpha)break;
+ }
+ return best;
+ }else{
+ let best=-Infinity;
+
+ for(const m of moves){
+ game.move(m);
+ const score=minimax(depth-1,alpha,beta);
+ game.undo();
+
+ best=Math.max(best,score);
+ alpha=Math.max(alpha,best);
+ if(beta<=alpha)break;
+ }
+ return best;
+ }
 }
 
 function computerMove(){
-if(game.game_over()||game.turn()!=="b")return;
+ if(game.game_over()){
+ aiBusy=false;
+ render();
+ return;
+ }
 
-const moves=game.moves();
-if(!moves.length)return;
+ const depth=Number(document.getElementById("level").value);
+ const moves=game.moves({verbose:true});
 
-const level=Number(document.getElementById("level").value);
-let chosen;
+ let best=Infinity;
+ let choices=[];
 
-if(level===0){
-chosen=moves[Math.floor(Math.random()*moves.length)];
-}else{
-let best=-Infinity;
-let candidates=[];
-const depth=level===1?1:2;
+ for(const m of moves){
+ game.move(m);
+ const score=minimax(depth-1,-Infinity,Infinity);
+ game.undo();
 
-for(const m of moves){
-game.move(m);
-let score=minimax(depth,-Infinity,Infinity);
-game.undo();
+ if(score<best){
+ best=score;
+ choices=[m];
+ }else if(score===best){
+ choices.push(m);
+ }
+ }
 
-if(score>best){
-best=score;candidates=[m];
-}else if(score===best){
-candidates.push(m);
+ const move=choices[Math.floor(Math.random()*choices.length)];
+
+ aiBusy=false;
+ if(move)makeMove(move.from,move.to,move.promotion||"q");
 }
+
+function createRoom(){
+ const room=document.getElementById("room").value.trim();
+ if(!room)return alert("Enter a room ID");
+
+ if(typeof Peer==="undefined")return alert("PeerJS failed to load.");
+
+ closeConnection();
+
+ myColor="w";
+ const id="cmi-"+room;
+
+ peer=new Peer(id);
+
+ peer.on("open",()=>{
+ document.getElementById("connection").textContent="Room created: "+room+" | Waiting...";
+ });
+
+ peer.on("connection",c=>{
+ if(conn){c.close();return;}
+ conn=c;
+ setupConnection();
+ });
+
+ peer.on("error",e=>{
+ document.getElementById("connection").textContent="Error: "+e.type;
+ });
 }
-chosen=candidates[Math.floor(Math.random()*candidates.length)];
+
+function joinRoom(){
+ const room=document.getElementById("room").value.trim();
+ if(!room)return alert("Enter a room ID");
+
+ if(typeof Peer==="undefined")return alert("PeerJS failed to load.");
+
+ closeConnection();
+
+ myColor="b";
+ peer=new Peer();
+
+ peer.on("open",()=>{
+ conn=peer.connect("cmi-"+room);
+ setupConnection();
+ });
+
+ peer.on("error",e=>{
+ document.getElementById("connection").textContent="Error: "+e.type;
+ });
 }
-game.move(chosen);
-selected=null;targets=[];
+
+function setupConnection(){
+ if(!conn)return;
+
+ conn.on("open",()=>{
+ onlineReady=true;
+ document.getElementById("connection").textContent="Connected! You are "+(myColor==="w"?"White":"Black");
+ document.getElementById("player1").textContent="♔ White";
+ document.getElementById("player2").textContent="♚ Black";
+ sendMove({type:"ready"});
+ render();
+ });
+
+ conn.on("data",data=>{
+ if(data.type==="ready"){
+ onlineReady=true;
+ document.getElementById("connection").textContent="Opponent connected!";
+ render();
+ return;
+ }
+
+ if(data.type==="move"){
+ const m=data.move;
+ const result=game.move(m);
+ if(result){
+ history.push(game.fen());
+ selected=null;
+ audio(result.captured?220:440);
+ render();
+ }
+ }
+ });
+
+ conn.on("close",()=>{
+ onlineReady=false;
+ document.getElementById("connection").textContent="Opponent disconnected";
+ render();
+ });
+}
+
+function sendMove(data){
+ if(conn&&conn.open)conn.send(data);
+}
+
+function closeConnection(){
+ onlineReady=false;
+ if(conn){conn.close();conn=null;}
+ if(peer){peer.destroy();peer=null;}
+}
+
 render();
-}
-
-function undoGame(){
-if(game.history().length===0)return;
-game.undo();
-if(game.turn()==="b"&&game.history().length>0)game.undo();
-selected=null;targets=[];
-render();
-}
-
-function newGame(){
-game.reset();
-selected=null;targets=[];
-render();
-}
-
-render();
-}
 </script>
+
 </body>
 </html>
