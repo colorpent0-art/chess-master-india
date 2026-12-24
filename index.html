@@ -307,10 +307,12 @@ function audio(freq){
  }catch(e){}
 }
 
+
 function render(){
  $("board").innerHTML="";
  const legal=game.moves({verbose:true});
  let squares=[];
+
  for(let r=0;r<8;r++)
  for(let c=0;c<8;c++)
  squares.push(files[c]+(8-r));
@@ -322,15 +324,7 @@ function render(){
  const r=8-Number(sq[1]);
  const piece=game.get(sq);
  const div=document.createElement("div");
-span.textContent = glyph[piece.color==="w"
- ? piece.type.toUpperCase()
- : piece.type];
 
-span.className = piece.color==="w"
- ? "white-piece"
- : "black-piece";
-
-div.appendChild(span);
  div.className="square "+((r+f)%2===0?"light":"dark");
 
  if(selected===sq)div.classList.add("selected");
@@ -338,27 +332,27 @@ div.appendChild(span);
  const move=legal.find(m=>m.from===selected&&m.to===sq);
  if(move)div.classList.add(piece?"capture":"target");
 
- 
-if(piece){
-  const span = document.createElement("span");
+ if(piece){
+   const span=document.createElement("span");
 
-  span.textContent = glyph[
-    piece.color === "w"
-      ? piece.type.toUpperCase()
-      : piece.type
-  ];
+   span.textContent=glyph[
+     piece.color==="w"
+       ? piece.type.toUpperCase()
+       : piece.type
+   ];
 
-  span.className = piece.color === "w"
-    ? "white-piece"
-    : "black-piece";
+   span.className=piece.color==="w"
+     ? "white-piece"
+     : "black-piece";
 
-  div.appendChild(span);
-}
+   div.appendChild(span);
+ }
+
  if((!flipped&&f===0)||(flipped&&f===7)){
- const coord=document.createElement("span");
- coord.className="coord";
- coord.textContent=sq[1];
- div.appendChild(coord);
+   const coord=document.createElement("span");
+   coord.className="coord";
+   coord.textContent=sq[1];
+   div.appendChild(coord);
  }
 
  div.onclick=()=>clickSquare(sq);
@@ -369,6 +363,7 @@ if(piece){
  updateStatus();
  updateHistory();
 }
+
 
 function updatePoints(){
  let captured={w:[],b:[]};
