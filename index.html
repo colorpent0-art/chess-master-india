@@ -322,7 +322,15 @@ function render(){
  const r=8-Number(sq[1]);
  const piece=game.get(sq);
  const div=document.createElement("div");
+span.textContent = glyph[piece.color==="w"
+ ? piece.type.toUpperCase()
+ : piece.type];
 
+span.className = piece.color==="w"
+ ? "white-piece"
+ : "black-piece";
+
+div.appendChild(span);
  div.className="square "+((r+f)%2===0?"light":"dark");
 
  if(selected===sq)div.classList.add("selected");
