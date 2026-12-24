@@ -338,7 +338,8 @@ div.appendChild(span);
  const move=legal.find(m=>m.from===selected&&m.to===sq);
  if(move)div.classList.add(piece?"capture":"target");
 
- if(piece){
+ 
+if(piece){
   const span = document.createElement("span");
 
   span.textContent = glyph[
@@ -352,8 +353,7 @@ div.appendChild(span);
     : "black-piece";
 
   div.appendChild(span);
- }
-
+}
  if((!flipped&&f===0)||(flipped&&f===7)){
  const coord=document.createElement("span");
  coord.className="coord";
