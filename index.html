@@ -447,7 +447,12 @@ function updatePoints(){
 function updateStatus(){
  let s;
  if(game.in_checkmate()){
- s="CHECKMATE! "+(game.turn()==="w"?"BLACK":"WHITE")+" WINS";
+ s="CHECKMATE";
+ if(!checkmatePlayed){
+  checkmatePlayed=true;
+  checkmateSound();
+ }
+ }
  }else if(game.in_draw()){
  s="DRAW GAME";
  }else if(game.in_check()){
