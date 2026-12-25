@@ -31,27 +31,55 @@ header{padding:18px 14px 12px;text-align:center}
 .player{display:flex;align-items:center;justify-content:space-between;background:#17243a;border:1px solid #344761;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:13px}
 .player strong{font-size:14px}
 .captured{color:#d7c7a7;letter-spacing:1px;min-height:19px;font-size:17px}
-.board-wrap{width:100%;max-width:500px;margin:10px auto;position:relative}
+.board-wrap{width:100%;max-width:540px;margin:10px auto;position:relative}
 .board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:5px solid #4a3828;border-radius:5px;overflow:hidden;box-shadow:0 12px 28px #0008}
-.square{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-width:0;cursor:pointer;user-select:none}
+.square{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-width:0;cursor:pointer;user-select:none;overflow:hidden}
 .square.light{background:var(--light)}
 .square.dark{background:var(--dark)}
 .square.selected{box-shadow:inset 0 0 0 4px #e8c34f}
 .square.last{background-image:linear-gradient(#e9d15b66,#e9d15b66)}
 .square.target:after{content:"";width:25%;height:25%;border-radius:50%;background:#17251b66;position:absolute}
 .square.capture:after{content:"";position:absolute;inset:4px;border:4px solid #24351e99;border-radius:50%}
-.piece{font-family:"DejaVu Sans",serif;font-size:clamp(29px,8vw,53px);line-height:1;z-index:1}
-.white-piece{color:#e7e7e7;text-shadow:0 1px 2px #4b443b,-1px -1px 1px #5b5146; -webkit-text-stroke:.45px #6c6258}
+.piece{font-family:"DejaVu Sans",serif;font-size:clamp(30px,8.7vw,56px);line-height:1;z-index:1}
+.white-piece{color:#ededed;text-shadow:0 1px 2px #4b443b,-1px -1px 1px #5b5146; -webkit-text-stroke:.55px #625b52}
 .black-piece{color:#101010;text-shadow:0 1px 1px #fff5}
 
-/* Matching, slightly larger glossy pawns: same geometry, only the finish changes */
-.pawn-piece{position:relative;display:block;width:82%;height:92%;flex:none;z-index:2;filter:drop-shadow(0 2px 2px #0009)}
-.pawn-piece .pawn-head{position:absolute;left:32%;top:1%;width:36%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 24%,var(--head-hi),var(--head) 48%,var(--edge) 100%);box-shadow:inset -2px -3px 3px #0007,inset 2px 2px 3px #ffffff55}
-.pawn-piece .pawn-neck{position:absolute;left:39%;top:32%;width:22%;height:12%;border-radius:35%;background:linear-gradient(90deg,var(--edge),var(--body-hi),var(--edge))}
-.pawn-piece .pawn-body{position:absolute;left:19%;top:42%;width:62%;height:39%;background:linear-gradient(90deg,var(--edge),var(--body-hi) 25%,var(--body) 52%,var(--body-hi) 76%,var(--edge));clip-path:polygon(38% 0,62% 0,69% 23%,100% 100%,0 100%,31% 23%);border-radius:0 0 25% 25%}
-.pawn-piece .pawn-base{position:absolute;left:7%;bottom:0;width:86%;height:18%;border-radius:48% 48% 32% 32%;background:linear-gradient(180deg,var(--body-hi),var(--body) 48%,var(--edge));box-shadow:inset 0 2px 2px #ffffff55,inset 0 -2px 3px #0008}
-.pawn-piece.white-piece{--head-hi:#fff;--head:#e9e9e9;--body-hi:#f5f5f5;--body:#c9c9c9;--edge:#777}
-.pawn-piece.black-piece{--head-hi:#454545;--head:#171717;--body-hi:#303030;--body:#090909;--edge:#020202}
+/* BOARD PAWNS — same silhouette and size for both sides; only the color finish differs */
+.pawn-piece{
+ position:relative;display:block;flex:none;width:88%;height:94%;z-index:2;
+ filter:drop-shadow(0 2px 2px #000b);
+}
+.pawn-piece .pawn-head{
+ position:absolute;left:32%;top:1%;width:36%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 31% 22%,var(--head-light) 0%,var(--head-mid) 38%,var(--head-dark) 100%);
+ border:1px solid var(--edge);box-shadow:inset -2px -3px 3px #0008,inset 2px 2px 3px #ffffff66;
+}
+.pawn-piece .pawn-neck{
+ position:absolute;left:39%;top:31%;width:22%;height:12%;border-radius:35%;
+ background:linear-gradient(90deg,var(--edge),var(--body-light) 42%,var(--edge));
+}
+.pawn-piece .pawn-body{
+ position:absolute;left:18%;top:41%;width:64%;height:40%;
+ clip-path:polygon(38% 0,62% 0,70% 25%,100% 100%,0 100%,30% 25%);
+ background:linear-gradient(90deg,var(--edge) 0%,var(--body-dark) 13%,var(--body-light) 39%,var(--body-mid) 57%,var(--body-dark) 84%,var(--edge) 100%);
+}
+.pawn-piece .pawn-base{
+ position:absolute;left:5%;bottom:0;width:90%;height:20%;border-radius:48% 48% 30% 30%;
+ background:linear-gradient(180deg,var(--body-light) 0%,var(--body-mid) 42%,var(--body-dark) 78%,var(--edge) 100%);
+ border:1px solid var(--edge);box-shadow:inset 0 2px 2px #ffffff70,inset 0 -3px 3px #0009;
+}
+.pawn-piece .pawn-base:before{
+ content:"";position:absolute;left:9%;right:9%;top:23%;height:18%;border-radius:50%;
+ background:linear-gradient(180deg,#ffffff88,#00000020);
+}
+.pawn-piece.white-piece{
+ --head-light:#fff;--head-mid:#e7e7e7;--head-dark:#a9a9a9;
+ --body-light:#fff;--body-mid:#d8d8d8;--body-dark:#a6a6a6;--edge:#777;
+}
+.pawn-piece.black-piece{
+ --head-light:#555;--head-mid:#202020;--head-dark:#050505;
+ --body-light:#3b3b3b;--body-mid:#151515;--body-dark:#080808;--edge:#020202;
+}
 .coord{position:absolute;font-size:9px;font-weight:bold;left:3px;top:2px;color:#4a3828;opacity:.8}
 .square.dark .coord{color:#f5e7d0}
 .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
@@ -113,7 +141,7 @@ select{background:#263b59;color:white;border:1px solid #536985;border-radius:8px
   <div class="setting-row"><label for="soundToggle">Game sound</label><input id="soundToggle" class="switch" type="checkbox"></div>
   <div class="setting-row"><label for="difficulty">Computer difficulty</label><select id="difficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
   <div class="setting-row"><label for="boardTheme">Board theme</label><select id="boardTheme"><option value="classic">Classic wood</option><option value="green">Green</option><option value="blue">Blue</option></select></div>
-  <div class="setting-row"><label for="pieceStyle">Piece style</label><select id="pieceStyle"><option value="classic">Classic</option><option value="simple">Simple</option></select></div>
+  <div class="setting-row"><label for="pieceStyle">Other piece style</label><select id="pieceStyle"><option value="classic">Classic</option><option value="simple">Simple</option></select></div>
  </div>
  <button class="menu-btn primary" id="saveSettings" style="width:100%">SAVE SETTINGS</button>
  <p class="note">Settings are saved on this device.</p>
@@ -201,10 +229,16 @@ function render(){
      const pawn=document.createElement("span");
      pawn.className="pawn-piece "+(piece.color==="w"?"white-piece":"black-piece");
      pawn.setAttribute("aria-label",piece.color==="w"?"white pawn":"black pawn");
-     ["pawn-head","pawn-neck","pawn-body","pawn-base"].forEach(part=>{const shape=document.createElement("i");shape.className=part;pawn.appendChild(shape);});
+     ["pawn-head","pawn-neck","pawn-body","pawn-base"].forEach(part=>{
+      const shape=document.createElement("i");shape.className=part;pawn.appendChild(shape);
+     });
      div.appendChild(pawn);
     }else{
-     const span=document.createElement("span");span.className="piece "+(piece.color==="w"?"white-piece":"black-piece");span.textContent=glyph[piece.color+piece.type];if(settings.pieceStyle==="simple")span.style.fontFamily="Arial,sans-serif";div.appendChild(span);
+     const span=document.createElement("span");
+     span.className="piece "+(piece.color==="w"?"white-piece":"black-piece");
+     span.textContent=glyph[piece.color+piece.type];
+     if(settings.pieceStyle==="simple")span.style.fontFamily="Arial,sans-serif";
+     div.appendChild(span);
     }
    }
    div.addEventListener("click",()=>clickSquare(sq));board.appendChild(div);
