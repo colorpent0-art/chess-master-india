@@ -317,36 +317,45 @@ function updatePlayers(){
  }
 }
 
-  function audio(freq){
+  let audioCtx;
+
+function audio(freq){
  if(!sound)return;
 
  try{
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const bufferSize = ctx.sampleRate * 0.08;
-  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  if(!audioCtx){
+   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+
+  if(audioCtx.state === "suspended"){
+   audioCtx.resume();
+  }
+
+  const bufferSize = audioCtx.sampleRate * 0.08;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
 
   for(let i=0;i<bufferSize;i++){
-   data[i] = (Math.random()*2-1) * Math.pow(1-i/bufferSize, 8);
+   data[i] = (Math.random()*2-1) * Math.pow(1-i/bufferSize,8);
   }
 
-  const source = ctx.createBufferSource();
-  const filter = ctx.createBiquadFilter();
-  const gain = ctx.createGain();
+  const source = audioCtx.createBufferSource();
+  const filter = audioCtx.createBiquadFilter();
+  const gain = audioCtx.createGain();
 
   source.buffer = buffer;
   filter.type = "lowpass";
   filter.frequency.value = 900;
-
   gain.gain.value = 0.5;
 
   source.connect(filter);
   filter.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(audioCtx.destination);
 
   source.start();
+
  }catch(e){}
-  }
+}
 
 
 function render(){
