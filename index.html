@@ -9,6 +9,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.js"></script>
 
 <style>
+
+.white-pawn{
+  color:#FFFFFF !important;
+  -webkit-text-stroke:1px #FFFFFF;
+  text-shadow:0 0 2px #FFFFFF, 0 1px 2px #555;
+}
+
+</style>
 :root{
 --bg:#0c1422;
 --panel:#17243a;
@@ -382,7 +390,13 @@ div.appendChild(c);
 /* ALL CHESS PIECES USE THE SAME SIMPLE SYMBOL STYLE */
 if(piece){
 const span=document.createElement("span");
-span.className="piece "+(piece.color==="w"?"white-piece":"black-piece");
+
+if(piece.type==="p" && piece.color==="w"){
+  span.className="piece white-pawn";
+}else{
+  span.className="piece "+(piece.color==="w"?"white-piece":"black-piece");
+}
+
 span.textContent=glyph[piece.color+piece.type];
 div.appendChild(span);
 }
